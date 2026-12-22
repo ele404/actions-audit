@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# report generati nella cartella del repo: possono descrivere repo altrui
+/*.sarif
+/report*.json
+/report*.md
+
+# editor / sistema
+.vscode/
+.idea/
+.DS_Store

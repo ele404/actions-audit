@@ -1,0 +1,724 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "actions-audit",
+          "version": "0.1.0",
+          "informationUri": "https://github.com/ele404/actions-audit",
+          "rules": [
+            {
+              "id": "AA001",
+              "name": "untrusted-checkout",
+              "shortDescription": {
+                "text": "Untrusted pull request code checked out in a privileged workflow"
+              },
+              "helpUri": "https://github.com/ele404/actions-audit/blob/main/docs/rules.md#aa001-untrusted-checkout",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "github-actions"
+                ],
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "AA002",
+              "name": "script-injection",
+              "shortDescription": {
+                "text": "Attacker-controlled text expanded inside a script"
+              },
+              "helpUri": "https://github.com/ele404/actions-audit/blob/main/docs/rules.md#aa002-script-injection",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "github-actions"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "AA003",
+              "name": "unpinned-action",
+              "shortDescription": {
+                "text": "Action not pinned to a commit SHA"
+              },
+              "helpUri": "https://github.com/ele404/actions-audit/blob/main/docs/rules.md#aa003-unpinned-action",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "github-actions"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "AA004",
+              "name": "token-permissions",
+              "shortDescription": {
+                "text": "GITHUB_TOKEN permissions too broad or not declared"
+              },
+              "helpUri": "https://github.com/ele404/actions-audit/blob/main/docs/rules.md#aa004-token-permissions",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "github-actions"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "AA005",
+              "name": "self-hosted-runner",
+              "shortDescription": {
+                "text": "Self-hosted runner reachable from pull requests"
+              },
+              "helpUri": "https://github.com/ele404/actions-audit/blob/main/docs/rules.md#aa005-self-hosted-runner",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "github-actions"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "AA006",
+              "name": "secrets-inherit",
+              "shortDescription": {
+                "text": "All secrets passed to a workflow in another repository"
+              },
+              "helpUri": "https://github.com/ele404/actions-audit/blob/main/docs/rules.md#aa006-secrets-inherit",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "github-actions"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "AA007",
+              "name": "credentials-in-artifact",
+              "shortDescription": {
+                "text": "Git credentials can end up in an uploaded artifact"
+              },
+              "helpUri": "https://github.com/ele404/actions-audit/blob/main/docs/rules.md#aa007-credentials-in-artifact",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "github-actions"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "AA008",
+              "name": "unsecure-commands",
+              "shortDescription": {
+                "text": "Deprecated unsafe workflow commands re-enabled"
+              },
+              "helpUri": "https://github.com/ele404/actions-audit/blob/main/docs/rules.md#aa008-unsecure-commands",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "github-actions"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "AA009",
+              "name": "untrusted-artifact",
+              "shortDescription": {
+                "text": "Artifact from a possibly untrusted run used in a privileged workflow"
+              },
+              "helpUri": "https://github.com/ele404/actions-audit/blob/main/docs/rules.md#aa009-untrusted-artifact",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "github-actions"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "AA010",
+              "name": "privileged-trigger",
+              "shortDescription": {
+                "text": "Trigger that runs with secrets on events from outsiders"
+              },
+              "helpUri": "https://github.com/ele404/actions-audit/blob/main/docs/rules.md#aa010-privileged-trigger",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "github-actions"
+                ],
+                "security-severity": "1.0"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "AA001",
+          "level": "error",
+          "message": {
+            "text": "The workflow runs on pull_request_target (with secrets and a write token) and checks out the pull request's own code. If a later step builds, installs or tests it, or runs a tool that reads its configuration, the attacker's code runs with those privileges (a \"pwn request\")."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vulnerable/.github/workflows/format-pr.yml"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              }
+            }
+          ],
+          "properties": {
+            "security-severity": "9.5",
+            "severity": "critical",
+            "job": "format",
+            "step": "actions/checkout@v4"
+          }
+        },
+        {
+          "ruleId": "AA002",
+          "level": "error",
+          "message": {
+            "text": "github.event.workflow_run.head_branch is text that anyone can write, and it is pasted into the shell script before it runs: it can inject commands. Pass it through an environment variable: env: HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}, then \"$HEAD_BRANCH\"."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vulnerable/.github/workflows/comment-results.yml"
+                },
+                "region": {
+                  "startLine": 22
+                }
+              }
+            }
+          ],
+          "properties": {
+            "security-severity": "8.0",
+            "severity": "high",
+            "job": "comment",
+            "step": "run: echo \"Branch ${{ github.event.workflow_..."
+          }
+        },
+        {
+          "ruleId": "AA005",
+          "level": "error",
+          "message": {
+            "text": "Job 'format' runs on a self-hosted runner and the workflow runs on pull_request_target. On a public repository a pull request from a fork can run its code on that machine; GitHub advises never using self-hosted runners with public repositories."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vulnerable/.github/workflows/format-pr.yml"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "properties": {
+            "security-severity": "8.0",
+            "severity": "high",
+            "job": "format",
+            "step": ""
+          }
+        },
+        {
+          "ruleId": "AA002",
+          "level": "error",
+          "message": {
+            "text": "github.head_ref is text that anyone can write, and it is pasted into the shell script before it runs: it can inject commands. Pass it through an environment variable: env: HEAD_REF: ${{ github.head_ref }}, then \"$HEAD_REF\"."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vulnerable/.github/workflows/format-pr.yml"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ],
+          "properties": {
+            "security-severity": "8.0",
+            "severity": "high",
+            "job": "format",
+            "step": "Show branch"
+          }
+        },
+        {
+          "ruleId": "AA008",
+          "level": "error",
+          "message": {
+            "text": "ACTIONS_ALLOW_UNSECURE_COMMANDS brings back the set-env and add-path commands, which let any text printed by a step change environment variables (and run code) for the next steps."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vulnerable/.github/workflows/release.yml"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "properties": {
+            "security-severity": "8.0",
+            "severity": "high",
+            "job": "",
+            "step": ""
+          }
+        },
+        {
+          "ruleId": "AA007",
+          "level": "error",
+          "message": {
+            "text": "The checkout step 'actions/checkout@v4' leaves the token in .git/config (persist-credentials is not false) and this step uploads the workspace, and upload-artifact before v4 includes hidden files: anyone who can download the artifact gets the token."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vulnerable/.github/workflows/release.yml"
+                },
+                "region": {
+                  "startLine": 19
+                }
+              }
+            }
+          ],
+          "properties": {
+            "security-severity": "8.0",
+            "severity": "high",
+            "job": "build",
+            "step": "actions/upload-artifact@v3"
+          }
+        },
+        {
+          "ruleId": "AA004",
+          "level": "error",
+          "message": {
+            "text": "The whole workflow gets a token with write access to everything (permissions: write-all)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vulnerable/.github/workflows/triage.yml"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "properties": {
+            "security-severity": "8.0",
+            "severity": "high",
+            "job": "",
+            "step": ""
+          }
+        },
+        {
+          "ruleId": "AA002",
+          "level": "error",
+          "message": {
+            "text": "github.event.issue.title (through env.TITLE) is text that anyone can write, and it is pasted into the shell script before it runs: it can inject commands. Use \"$TITLE\" in the script (read when it runs) instead of ${{ env.TITLE }} (pasted in before it runs)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vulnerable/.github/workflows/triage.yml"
+                },
+                "region": {
+                  "startLine": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "security-severity": "8.0",
+            "severity": "high",
+            "job": "label",
+            "step": "Log title"
+          }
+        },
+        {
+          "ruleId": "AA002",
+          "level": "error",
+          "message": {
+            "text": "github.event.comment.body is text that anyone can write, and it is pasted into the JavaScript code before it runs: it can inject code. Pass it through an environment variable: env: BODY: ${{ github.event.comment.body }}, then process.env.BODY."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vulnerable/.github/workflows/triage.yml"
+                },
+                "region": {
+                  "startLine": 26
+                }
+              }
+            }
+          ],
+          "properties": {
+            "security-severity": "8.0",
+            "severity": "high",
+            "job": "label",
+            "step": "Read comment"
+          }
+        },
+        {
+          "ruleId": "AA009",
+          "level": "warning",
+          "message": {
+            "text": "This workflow runs after another one (workflow_run) and downloads its artifact. If that run was started by a pull request from a fork, the artifact content is attacker-controlled: treat it as data, never run it, source it or write it to GITHUB_ENV or GITHUB_OUTPUT."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vulnerable/.github/workflows/comment-results.yml"
+                },
+                "region": {
+                  "startLine": 16
+                }
+              }
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5",
+            "severity": "medium",
+            "job": "comment",
+            "step": "actions/download-artifact@v4"
+          }
+        },
+        {
+          "ruleId": "AA004",
+          "level": "warning",
+          "message": {
+            "text": "No permissions declared for: format. The GITHUB_TOKEN then gets the repository default, which is read/write on many repositories and organizations. Declare `permissions: contents: read` at the top and widen it per job only where needed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vulnerable/.github/workflows/format-pr.yml"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5",
+            "severity": "medium",
+            "job": "",
+            "step": ""
+          }
+        },
+        {
+          "ruleId": "AA003",
+          "level": "warning",
+          "message": {
+            "text": "Container image ghcr.io/some-org/signer:latest is referenced by tag: whoever controls the image can replace it. Pin it by digest (@sha256:...)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vulnerable/.github/workflows/release.yml"
+                },
+                "region": {
+                  "startLine": 23
+                }
+              }
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5",
+            "severity": "medium",
+            "job": "build",
+            "step": "docker://ghcr.io/some-org/signer:latest"
+          }
+        },
+        {
+          "ruleId": "AA003",
+          "level": "warning",
+          "message": {
+            "text": "some-org/shared-workflows@main (a third-party reusable workflow) is referenced by a tag or branch, which its maintainers (or an attacker with their credentials) can move to different code. Pin the full commit SHA and keep the version in a comment."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vulnerable/.github/workflows/release.yml"
+                },
+                "region": {
+                  "startLine": 27
+                }
+              }
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5",
+            "severity": "medium",
+            "job": "publish",
+            "step": ""
+          }
+        },
+        {
+          "ruleId": "AA006",
+          "level": "warning",
+          "message": {
+            "text": "Job 'publish' passes every secret of this repository to some-org/shared-workflows, a workflow in another repository. Pass only the secrets it needs, by name."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vulnerable/.github/workflows/release.yml"
+                },
+                "region": {
+                  "startLine": 28
+                }
+              }
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5",
+            "severity": "medium",
+            "job": "publish",
+            "step": ""
+          }
+        },
+        {
+          "ruleId": "AA003",
+          "level": "warning",
+          "message": {
+            "text": "some-org/auto-labeler@v2 (a third-party action) is referenced by a tag or branch, which its maintainers (or an attacker with their credentials) can move to different code. Pin the full commit SHA and keep the version in a comment."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vulnerable/.github/workflows/triage.yml"
+                },
+                "region": {
+                  "startLine": 28
+                }
+              }
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5",
+            "severity": "medium",
+            "job": "label",
+            "step": "some-org/auto-labeler@v2"
+          }
+        },
+        {
+          "ruleId": "AA003",
+          "level": "note",
+          "message": {
+            "text": "actions/download-artifact@v4 (an action published by GitHub) is referenced by a tag or branch, which its maintainers (or an attacker with their credentials) can move to different code. Pin the full commit SHA and keep the version in a comment."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vulnerable/.github/workflows/comment-results.yml"
+                },
+                "region": {
+                  "startLine": 16
+                }
+              }
+            }
+          ],
+          "properties": {
+            "security-severity": "3.0",
+            "severity": "low",
+            "job": "comment",
+            "step": "actions/download-artifact@v4"
+          }
+        },
+        {
+          "ruleId": "AA003",
+          "level": "note",
+          "message": {
+            "text": "actions/checkout@v4 (an action published by GitHub) is referenced by a tag or branch, which its maintainers (or an attacker with their credentials) can move to different code. Pin the full commit SHA and keep the version in a comment."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vulnerable/.github/workflows/format-pr.yml"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              }
+            }
+          ],
+          "properties": {
+            "security-severity": "3.0",
+            "severity": "low",
+            "job": "format",
+            "step": "actions/checkout@v4"
+          }
+        },
+        {
+          "ruleId": "AA004",
+          "level": "note",
+          "message": {
+            "text": "No permissions declared for: publish. The GITHUB_TOKEN then gets the repository default, which is read/write on many repositories and organizations. Declare `permissions: contents: read` at the top and widen it per job only where needed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vulnerable/.github/workflows/release.yml"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "security-severity": "3.0",
+            "severity": "low",
+            "job": "",
+            "step": ""
+          }
+        },
+        {
+          "ruleId": "AA003",
+          "level": "note",
+          "message": {
+            "text": "actions/checkout@v4 (an action published by GitHub) is referenced by a tag or branch, which its maintainers (or an attacker with their credentials) can move to different code. Pin the full commit SHA and keep the version in a comment."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vulnerable/.github/workflows/release.yml"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "properties": {
+            "security-severity": "3.0",
+            "severity": "low",
+            "job": "build",
+            "step": "actions/checkout@v4"
+          }
+        },
+        {
+          "ruleId": "AA003",
+          "level": "note",
+          "message": {
+            "text": "actions/upload-artifact@v3 (an action published by GitHub) is referenced by a tag or branch, which its maintainers (or an attacker with their credentials) can move to different code. Pin the full commit SHA and keep the version in a comment."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vulnerable/.github/workflows/release.yml"
+                },
+                "region": {
+                  "startLine": 19
+                }
+              }
+            }
+          ],
+          "properties": {
+            "security-severity": "3.0",
+            "severity": "low",
+            "job": "build",
+            "step": "actions/upload-artifact@v3"
+          }
+        },
+        {
+          "ruleId": "AA003",
+          "level": "note",
+          "message": {
+            "text": "actions/github-script@v7 (an action published by GitHub) is referenced by a tag or branch, which its maintainers (or an attacker with their credentials) can move to different code. Pin the full commit SHA and keep the version in a comment."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vulnerable/.github/workflows/triage.yml"
+                },
+                "region": {
+                  "startLine": 23
+                }
+              }
+            }
+          ],
+          "properties": {
+            "security-severity": "3.0",
+            "severity": "low",
+            "job": "label",
+            "step": "Read comment"
+          }
+        }
+      ]
+    }
+  ]
+}

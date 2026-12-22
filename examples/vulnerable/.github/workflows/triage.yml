@@ -1,0 +1,28 @@
+# DELIBERATELY VULNERABLE: sample input for actions-audit. Do not copy.
+name: Issue triage
+
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+
+permissions: write-all
+
+env:
+  TITLE: ${{ github.event.issue.title }}
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Log title
+        run: |
+          echo "New issue: ${{ env.TITLE }}"
+      - name: Read comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const comment = "${{ github.event.comment.body }}"
+            console.log(comment)
+      - uses: some-org/auto-labeler@v2

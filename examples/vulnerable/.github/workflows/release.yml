@@ -1,0 +1,28 @@
+# DELIBERATELY VULNERABLE: sample input for actions-audit. Do not copy.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+env:
+  ACTIONS_ALLOW_UNSECURE_COMMANDS: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: make dist
+      - uses: actions/upload-artifact@v3
+        with:
+          name: dist
+          path: .
+      - uses: docker://ghcr.io/some-org/signer:latest
+
+  publish:
+    needs: build
+    uses: some-org/shared-workflows/.github/workflows/publish.yml@main
+    secrets: inherit

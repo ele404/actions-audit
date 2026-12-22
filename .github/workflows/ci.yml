@@ -1,0 +1,85 @@
+# CI: test su una versione vecchia e una recente di Python, lint degli errori veri,
+# actions-audit sui workflow di questo stesso repo, ricerca di segreti.
+# Qui ogni action e' fissata allo SHA del commit (la regola AA003 di questo tool):
+# Dependabot (.github/dependabot.yml) propone gli aggiornamenti.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # immagini ufficiali di Python: ci sono anche le versioni che setup-python non ha piu'
+    container: python:${{ matrix.python-version }}-slim
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.13"]
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8  # v5.0.0
+        with:
+          persist-credentials: false
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run tests
+        run: python -m unittest discover -v
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8  # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
+        with:
+          python-version: "3.13"
+      - run: pip install ruff
+      - name: Lint (syntax errors and undefined names only)
+        run: ruff check --select E9,F .
+
+  audit-workflows:
+    # il tool controlla i workflow del suo stesso repo; i risultati vanno nella scheda
+    # Security -> Code scanning
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8  # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - name: Audit this repository's workflows
+        run: python -m actions_audit --fail-on low --sarif actions-audit.sarif
+      - name: Upload to code scanning
+        # dalle PR dei fork il token non puo' scrivere, e nei repo privati senza GitHub
+        # Advanced Security il code scanning non c'e': li' il caricamento si salta
+        if: always() && github.event_name == 'push' && !github.event.repository.private
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.7
+        with:
+          sarif_file: actions-audit.sarif
+          category: actions-audit
+
+  secrets:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read   # sulle PR gitleaks-action legge l'elenco dei commit via API
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8  # v5.0.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e  # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"

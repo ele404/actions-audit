@@ -1,0 +1,26 @@
+# Fixed version of examples/vulnerable/.../comment-results.yml.
+name: Comment test results
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    steps:
+      # actions-audit: ignore[AA009] the artifact is only shown as text in the summary
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0  # v5.0.0
+        with:
+          name: results
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: |
+          { echo '```text'; head -c 60000 results/summary.md; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - env:
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: echo "Branch $BRANCH"

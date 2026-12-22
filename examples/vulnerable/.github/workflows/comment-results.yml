@@ -1,0 +1,22 @@
+# DELIBERATELY VULNERABLE: sample input for actions-audit. Do not copy.
+name: Comment test results
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: results
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: cat results/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - run: echo "Branch ${{ github.event.workflow_run.head_branch }}"

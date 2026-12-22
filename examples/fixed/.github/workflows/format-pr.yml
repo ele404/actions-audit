@@ -1,0 +1,24 @@
+# Fixed version of examples/vulnerable/.../format-pr.yml.
+# pull_request (not _target): the job gets a read-only token and no secrets, so running
+# the pull request's code is fine. Formatting fixes are suggested, not pushed.
+name: Format pull request
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8  # v5.0.0
+        with:
+          persist-credentials: false
+      - name: Show branch
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: echo "Formatting $BRANCH"
+      - run: npm ci && npm run format -- --check
