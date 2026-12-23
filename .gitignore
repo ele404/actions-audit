@@ -5,9 +5,13 @@ __pycache__/
 venv/
 
 # report generati nella cartella del repo: possono descrivere repo altrui
-/*.sarif
-/report*.json
-/report*.md
+# (in qualunque cartella, tranne gli esempi inventati)
+*.sarif
+*.json
+report*.md
+!/examples/report.md
+!/examples/report.sarif
+/private/
 
 # editor / sistema
 .vscode/
